@@ -76,6 +76,16 @@
   (niori-mode 1)
   (niori-dashboard))
 
+;;;###autoload
+(defun niori-info ()
+  "Open the Niori manual in Info"
+  (interactive)
+  (require 'info)
+  (info-initialize)
+  (add-to-list 'Info-directory-list
+               (file-name-directory (locate-library "niori")))
+  (info-display-manual 'niori))
+
 (provide 'niori)
 
 ;;; niori.el ends here

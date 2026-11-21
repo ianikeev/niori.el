@@ -26,10 +26,17 @@ compile:
 clean:
 	rm -f -- *.elc tests/*.elc
 
+docs: niori.info dir
+niori.info: niori.texi
+	makeinfo --no-split niori.texi
+dir: niori.info
+	install-info --info-dir=. niori.info
+
 install: compile
 	install -Dm755 bin/niori $(PREFIX)/bin/niori
 	install -d $(PREFIX)/share/emacs/site-lisp/niori
 	install -m644 $(ELS) *.elc $(PREFIX)/share/emacs/site-lisp/niori/
+	install -m644 niori.info dir $(PREFIX)/share/emacs/site-lisp/niori/
 	install -d $(PREFIX)/share/emacs/site-lisp/niori/tests $(PREFIX)/share/emacs/site-lisp/niori/icons
 	install -m644 tests/*.el $(PREFIX)/share/emacs/site-lisp/niori/tests/
 	install -m644 icons/* $(PREFIX)/share/emacs/site-lisp/niori/icons/
