@@ -66,6 +66,10 @@
 (require 'niori-attachments)
 (require 'niori-fhir)
 
+;; Declare the build-in Info library to the byte-comiler: niori-info
+;; uses Info-Directory-List and Info-Initialize
+(require 'info)
+
 ;; Close the database cleanly when Emacs exits.
 (add-hook 'kill-emacs-hook #'niori-store-close)
 
