@@ -536,8 +536,12 @@ record disappeared are killed."
               (cons field
                     (pcase type
                       ('bool (if value 1 0))
-                      ('number (if (equal value "") nil
-                                 (string-to-number value)))
+                      ('number
+                       (cond ((equal value "") nil)
+                             ((string-match-p "\\`[0-9]+\\(\\.[0-9]+\\)?\\'" value)
+                              (string-to-number value))
+                             ;; Keep the raw text: validation must see what the user types
+                             (t value)))
                       (_ (if (equal value "") nil value))))))
           (niori-view--fields module)))
 
@@ -553,7 +557,10 @@ record disappeared are killed."
                           ((and (eq (plist-get props :type) 'date) value
                                 (not (niori--valid-date-p value)))
                            (list (format "%s must be a YYYY-MM-DD date"
-                                         label)))))))
+                                         label)))
+                          ((and (eq (plist-get props :type) 'number) value
+                                (not (numberp value)))
+                           (list (format "%s must be a number" label)))))))
 
 (defun niori--valid-date-p (string)
   "Return non-nil when STRING is a valid calendar date YYYY-MM-DD."
