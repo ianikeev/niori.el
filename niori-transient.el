@@ -36,31 +36,32 @@ The macro is evaluated at run time (once transient is available)
 so that this file never requires transient at compile time."
   (eval
    '(transient-define-prefix niori-transient-menu ()
-      "niori command menu."
-      [["View"
-        ("d" "Dashboard" niori-dashboard)
-        ("m" "Medications" niori-medications)
-        ("v" "Visits" niori-visits)
-        ("t" "Lab tests" niori-labs)
-        ("c" "Vaccinations" niori-vaccinations)
-        ("f" "Documents" niori-documents)
-        ("s" "Measurements" niori-measurements)]
-       ["Create"
-        ("M" "New medication" niori-medications-add)
-        ("V" "New visit" niori-visits-add)
-        ("T" "New lab test" niori-labs-add)
-        ("C" "New vaccination" niori-vaccinations-add)
-        ("A" "Attach a file" niori-attachments-add)
-        ("S" "New measurement" niori-measurements-add)]]
-      [["Data"
-        ("o" "Export Org" niori-export-org)
-        ("x" "Export CSV" niori-export-csv)
-        ("j" "Export FHIR JSON" niori-fhir-export)
-        ("=" "Diff record revision" niori-record-ediff)
-        ("b" "Backup database" niori-store-backup)
-        ("h" "Check attachments" niori-attachments-check)]
-       ["Letters"
-        ("l" "Visit letter" niori-visits-letter)]])))
+                             "niori command menu."
+                             [["View"
+                               ("d" "Dashboard" niori-dashboard)
+                               ("m" "Medications" niori-medications)
+                               ("v" "Visits" niori-visits)
+                               ("t" "Lab tests" niori-labs)
+                               ("c" "Vaccinations" niori-vaccinations)
+                               ("f" "Documents" niori-documents)
+                               ("s" "Measurements" niori-measurements)]
+                              ["Create"
+                               ("M" "New medication" niori-medications-add)
+                               ("V" "New visit" niori-visits-add)
+                               ("T" "New lab test" niori-labs-add)
+                               ("C" "New vaccination" niori-vaccinations-add)
+                               ("A" "Attach a file" niori-attachments-add)
+                               ("S" "New measurement" niori-measurements-add)]]
+                             [["Data"
+                               ("o" "Export Org" niori-export-org)
+                               ("x" "Export CSV" niori-export-csv)
+                               ("j" "Export FHIR JSON" niori-fhir-export)
+                               ("=" "Diff record revision" niori-record-ediff)
+                               ("r" "Browse revisions" niori-record-revision-browser)
+                               ("b" "Backup database" niori-store-backup)
+                               ("h" "Check attachments" niori-attachments-check)]
+                              ["Letters"
+                               ("l" "Visit letter" niori-visits-letter)]])))
 
 (if (require 'transient nil 'noerror)
     (niori-transient--define-menu)
