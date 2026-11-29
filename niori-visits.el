@@ -148,8 +148,12 @@ Enables flyspell when possible and yasnippet when installed."
   (let* ((record (niori-store-get 'visits id))
          (date (plist-get record 'date))
          (doctor (or (plist-get record 'doctor) ""))
-         (buffer (get-buffer-create
-                  (format "*niori letter %s*" (or date "draft")))))
+         (buffer (let* ((name (format "*niori letter %s*"
+                                      (or date "draft")))
+                        (existing (get-buffer name)))
+                   (if (and existing (not (buffer-modified-p existing)))
+                       existing
+                     (generate-new-buffer name)))))
     (with-current-buffer buffer
       (niori-letter-mode)
       (let ((inhibit-read-only t))
