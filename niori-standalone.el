@@ -80,11 +80,15 @@ while leaving all Emacs key bindings intact."
   :group 'niori-standalone)
 
 (defconst niori-standalone--root
-  (file-name-directory (or load-file-name buffer-file-name ""))
-  "Directory containing the niori sources.")
+  (file-name-directory (or load-file-name buffer-file-name "")))
 
 (add-to-list 'load-path niori-standalone--root)
-
+;; Prefer vendored packages when present: they make the standalone
+;; app fully functional without any network access (work item C.6).
+(let ((vendor (expand-file-name "vendor/elpa" niori-standalone--root)))
+  (when (file-directory-p vendor)
+    (add-to-list 'load-path vendor)
+    (setq package-user-dir vendor)))
 
 ;;;; Package bootstrap
 
