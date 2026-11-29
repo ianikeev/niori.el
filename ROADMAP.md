@@ -14,8 +14,8 @@ gate: `make compile` silent, `make check` green, the offline boot
 ## Phase 1 - Data safety (gate M1: no silent data loss)
 - [X numeric form fields before coercion
 - [X] Make letter buffers safe from erasure
-- [ ] Unique filenames for repeated exports
-- [ ]  Bound the FHIR client with a timeout
+- [X] Unique filenames for repeated exports
+- [ ] Bound the FHIR client with a timeout
        
 ## Phase 2 - Capability (gate M2: differentiators visible)
 - [ ] A fifth clinical module: body measurements

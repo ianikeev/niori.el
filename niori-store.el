@@ -674,10 +674,20 @@ data directory instead of leaving the session closed."
     target))
 
 (defun niori--export-file (module extension)
-  "Return a fresh export file name for MODULE with EXTENSION."
-  (expand-file-name (format "%s-%s.%s" module
-                            (format-time-string "%Y%m%d") extension)
-                    (niori-data-subdirectory "exports")))
+  "Return a fresh export file name for MODULE with EXTENSION.
+A second export of the same module on the same day gets a -2, -3,
+... suffix instead of overwriting the earlier file."
+  (let* ((dir (niori-data-subdirectory "exports"))
+         (base (format "%s-%s" module (format-time-string "%Y%m%d")))
+         (candidate (expand-file-name (format "%s.%s" base extension)
+                                      dir))
+         (n 2))
+    (while (file-exists-p candidate)
+      (setq candidate
+            (expand-file-name (format "%s-%d.%s" base n extension)
+                              dir)
+            n (1+ n)))
+    candidate))
 
 (defun niori--json-pretty (string)
   "Return STRING (JSON) re-indented."
