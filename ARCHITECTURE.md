@@ -114,8 +114,8 @@ races the write that matters.  `niori-store--with-private-umask`
 narrows the process umask around `sqlite-open`, `sqlite-execute` and
 `sqlite-close` instead, so those files are private from the instant
 they exist; `niori-store--secure-database-files` then normalises
-whatever an earlier run or a copy left behind.  WAL is deliberately
-*not* enabled (roadmap P1.1): the data directory is meant to be
+whatever an earlier run or a copy left behind. WAL is deliberately
+*not* enabled (see ROADMAP.md): the data directory is meant to be
 synced, and a live `-wal` on a Syncthing/network folder is a
 corruption source rather than a performance win.
 
