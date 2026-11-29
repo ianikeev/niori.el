@@ -98,23 +98,41 @@ standalone app enables by default."
   "Faces adjusted by standalone text scaling.")
 
 (defun niori-text-scale--capture-heights ()
-  "Save the original height attributes of faces we scale."
+  "Save the original height attributes of faces we scale.
+Only the face's own attribute is captured: a face whose height is
+unspecified tracks the default face by inheritance, and the reset
+must be able to restore that inheritance."
   (setq niori-text-scale--base-heights
         (mapcar
          (lambda (face)
-           (cons face (face-attribute face :height nil t)))
+           (cons face (face-attribute face :height)))
          niori-text-scale--faces)))
 
 (defun niori-text-scale--apply ()
   "Apply the current global text scaling level."
   (let ((factor (expt 1.2 niori-text-scale--level)))
     (dolist (entry niori-text-scale--base-heights)
-      (let ((base (cdr entry)))
-        (set-face-attribute
-         (car entry) nil
-         :height (if (numberp base)
-                     (max 1 (round (* base factor)))
-                   factor))))))
+      (let ((face (car entry))
+            (base (cdr entry)))
+        (cond
+         ;; Absolute height: scale it in proportion.
+         ((numberp base)
+          (set-face-attribute
+           face nil :height (max 1 (round (* base factor)))))
+         ;; Unspecified height: the face already follows the default
+         ;; face through inheritance, so scaling `default' is enough.
+         ;; Writing the factor as a relative multiplier here would
+         ;; scale the face a second time, because relative :height
+         ;; values are resolved against the (already scaled) default
+         ;; face — that is how the mode line, the minibuffer prompt
+         ;; and the header line used to grow double size.
+         ((eq base 'unspecified))
+         ;; The default face itself without an explicit height (no
+         ;; font manager installed): a relative multiplier is the only
+         ;; way to scale it, and for `default' a relative value is
+         ;; resolved against the frame font, so it scales exactly once.
+         (t
+          (set-face-attribute face nil :height factor)))))))
 
 (defun niori-text-scale-increase (&optional amount)
   "Increase global text size by AMOUNT steps."
