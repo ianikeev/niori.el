@@ -63,6 +63,7 @@
 (require 'niori-visits)
 (require 'niori-labs)
 (require 'niori-vaccinations)
+(require 'niori-measurements)
 (require 'niori-attachments)
 (require 'niori-fhir)
 

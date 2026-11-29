@@ -9,12 +9,13 @@ gate: `make compile` silent, `make check` green, the offline boot
 - [X] Restore the warning-free build
 - [X] Ship this roadmap
 - [X] Enable own text-scale bindings only when run in the standalone mode
+- [X] Fix UI scaling bugs (modeline and header)
 
 ## Phase 1 - Data safety (gate M1: no silent data loss)
-- [ ] Validate numeric form fields before coercion
-- [ ] Make letter buffers safe from erasure
-- [ ] Unique filenames for repeated exports
-- [ ]  Bound the FHIR client with a timeout
+- [X numeric form fields before coercion
+- [X] Make letter buffers safe from erasure
+- [X] Unique filenames for repeated exports
+- [ ] Bound the FHIR client with a timeout
        
 ## Phase 2 - Capability (gate M2: differentiators visible)
 - [ ] A fifth clinical module: body measurements

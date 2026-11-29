@@ -135,7 +135,8 @@ uses it to warn that attached files will be kept.")
   "m" #'niori-medications-add
   "v" #'niori-visits-add
   "t" #'niori-labs-add
-  "c" #'niori-vaccinations-add)
+  "c" #'niori-vaccinations-add
+  "s" #'niori-measurements-add)
 
 (defvar-keymap niori-roster-mode-map
   :parent tabulated-list-mode-map
@@ -146,6 +147,7 @@ uses it to warn that attached files will be kept.")
   "d" #'niori-roster-delete
   "D" #'niori-roster-ediff
   "L" #'niori-roster-letter
+  "R" #'niori-record-revision-browser
   "E" 'niori-export-map)
 
 (define-derived-mode niori-roster-mode tabulated-list-mode "niori-roster"
@@ -306,6 +308,7 @@ record disappeared are killed."
   "d" #'niori-detail-delete
   "D" #'niori-detail-ediff
   "L" #'niori-detail-letter
+  "R" #'niori-record-revision-browser
   "A" #'niori-attachments-add
   "E" 'niori-export-map)
 
@@ -536,8 +539,12 @@ record disappeared are killed."
               (cons field
                     (pcase type
                       ('bool (if value 1 0))
-                      ('number (if (equal value "") nil
-                                 (string-to-number value)))
+                      ('number
+                       (cond ((equal value "") nil)
+                             ((string-match-p "\\`[0-9]+\\(\\.[0-9]+\\)?\\'" value)
+                              (string-to-number value))
+                             ;; Keep the raw text: validation must see what the user types
+                             (t value)))
                       (_ (if (equal value "") nil value))))))
           (niori-view--fields module)))
 
@@ -553,7 +560,10 @@ record disappeared are killed."
                           ((and (eq (plist-get props :type) 'date) value
                                 (not (niori--valid-date-p value)))
                            (list (format "%s must be a YYYY-MM-DD date"
-                                         label)))))))
+                                         label)))
+                          ((and (eq (plist-get props :type) 'number) value
+                                (not (numberp value)))
+                           (list (format "%s must be a number" label)))))))
 
 (defun niori--valid-date-p (string)
   "Return non-nil when STRING is a valid calendar date YYYY-MM-DD."
@@ -593,6 +603,83 @@ record disappeared are killed."
           (insert new))
         (special-mode))
       (ediff-buffers old-buffer new-buffer))))
+
+;;; Revision history browser for niori (work item C.4, closes K5).
+;;; Add to niori-view.el, next to niori-record-ediff, reusing its
+;;; buffer-naming and pretty-printing idioms.
+(defun niori-record-revision-browser (module id)
+"List every stored revision of record ID of MODULE in a tabulated
+buffer. RET diffs the revision at point against the current record."
+(interactive
+(let ((module (niori--read-module)))
+(list module (niori-view--read-record module "Record: "))))
+(let ((revisions (niori-store-record-revisions module id)))
+(unless revisions
+(user-error "No stored revisions for this record yet"))
+(let ((buffer (get-buffer-create
+(format "*niori revisions %s #%s*" module id))))
+(with-current-buffer buffer
+(niori-revisions-mode)
+(setq-local niori--module module)
+(setq-local niori--record-id id)
+(setq tabulated-list-entries
+(mapcar (lambda (rev)
+(list (plist-get rev 'id)
+(vector (plist-get rev 'changed_at)
+(format "%s characters"
+(length
+(plist-get rev
+'snapshot))))))
+revisions))
+(tabulated-list-print))
+(pop-to-buffer buffer)
+buffer)))
+(defun niori-record-revision-diff-at-point ()
+"Diff the revision at point against the current record."
+(interactive)
+(let ((revision-id (tabulated-list-get-id)))
+(unless revision-id (user-error "No revision on this line"))
+(let* ((revisions (niori-store-record-revisions
+niori--module niori--record-id))
+(rev (seq-find (lambda (r)
+(equal (plist-get r 'id) revision-id))
+revisions)))
+(unless rev (user-error "Revision %s not found" revision-id))
+(niori-revisions--diff rev niori--module niori--record-id))))
+(defun niori-revisions--prepare (rev module id)
+"Fill the two diff buffers for revision REV of record ID.
+Return the list (old-buffer new-buffer) without starting ediff,
+so tests can assert on the contents directly."
+(let* ((current (niori-store-get module id))
+(old (niori--json-pretty (plist-get rev 'snapshot)))
+(new (niori--json-pretty (json-encode current)))
+(old-buffer (get-buffer-create "*niori revision (previous)*"))
+(new-buffer (get-buffer-create "*niori record (current)*")))
+(with-current-buffer old-buffer
+(let ((inhibit-read-only t))
+(erase-buffer)
+(insert old))
+(special-mode))
+(with-current-buffer new-buffer
+(let ((inhibit-read-only t))
+(erase-buffer)
+(insert new))
+(special-mode))
+(list old-buffer new-buffer)))
+(defun niori-revisions--diff (rev module id)
+"Diff revision REV of record ID in MODULE with the current record."
+(apply #'ediff-buffers (niori-revisions--prepare rev module id)))
+(defvar-keymap niori-revisions-mode-map
+:parent tabulated-list-mode-map
+:doc "Keymap for the niori revision history browser."
+"RET" #'niori-record-revision-diff-at-point)
+(define-derived-mode niori-revisions-mode tabulated-list-mode
+"niori-revisions"
+"Major mode listing the stored revisions of one niori record."
+(setq tabulated-list-format
+[("Changed at" 22 t)
+("Snapshot" 24 nil)])
+(tabulated-list-init-header))
 
 ;;;; Exports
 
