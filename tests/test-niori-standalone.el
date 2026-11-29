@@ -1,0 +1,96 @@
+;; -*- lexical-binding: t; -*-
+;;; niori-standalone-test.el --- Standalone tests -*- lexical-binding: t; -*-
+
+(require 'ert)
+(require 'cl-lib)
+(require 'niori-standalone)
+
+(ert-deftest niori-standalone-no-refresh-when-packages-installed ()
+  "Do not refresh archives when all required packages are installed."
+  (let ((niori-standalone--archives-refreshed nil)
+        (refresh-called nil)
+        (install-called nil))
+    (cl-letf (((symbol-function 'niori-standalone--online-p)
+               (lambda () t))
+              ((symbol-function 'package-installed-p)
+               (lambda (_package) t))
+              ((symbol-function 'niori-standalone--refresh-archives)
+               (lambda () (setq refresh-called t)))
+              ((symbol-function 'niori-standalone--install)
+               (lambda (_package) (setq install-called t))))
+      (niori-standalone--ensure-packages '(compat transient))
+      (should-not refresh-called)
+      (should-not install-called))))
+
+(ert-deftest niori-standalone-installs-missing-packages ()
+  "Install packages that are not already installed."
+  (let ((installed nil))
+    (cl-letf (((symbol-function 'niori-standalone--online-p)
+               (lambda () t))
+              ((symbol-function 'package-installed-p)
+               (lambda (package)
+                 (memq package '(compat))))
+              ((symbol-function 'niori-standalone--install)
+               (lambda (package)
+                 (push package installed))))
+      (niori-standalone--ensure-packages '(compat transient))
+      (should (equal installed '(transient))))))
+
+(ert-deftest niori-standalone-offline-skips-installation ()
+  "Do not attempt installation when offline."
+  (let ((install-called nil))
+    (cl-letf (((symbol-function 'niori-standalone--online-p)
+               (lambda () nil))
+              ((symbol-function 'package-installed-p)
+               (lambda (_package)
+                 (ert-fail "Should not check packages when offline")))
+              ((symbol-function 'niori-standalone--install)
+               (lambda (_package)
+                 (setq install-called t))))
+      (niori-standalone--ensure-packages '(transient))
+      (should-not install-called))))
+
+(ert-deftest niori-standalone-update-refreshes-and-upgrades ()
+  "An explicit update refreshes archives and upgrades packages."
+  (let ((upgrade-called nil)
+        (refresh-called nil))
+    (cl-letf (((symbol-function 'niori-standalone--online-p)
+               (lambda () t))
+              ((symbol-function 'niori-standalone--initialize-packages)
+               #'ignore)
+              ((symbol-function 'niori-standalone--refresh-archives)
+               (lambda ()
+                 (setq refresh-called t)
+                 t))
+              ((symbol-function 'package-upgrade-all)
+               (lambda ()
+                 (setq upgrade-called t))))
+      (niori-standalone-update-packages)
+      (should refresh-called)
+      (should upgrade-called))))
+
+(ert-deftest niori-standalone-update-disabled-when-offline ()
+  "An explicit update must fail when updates are disabled."
+  (cl-letf (((symbol-function 'niori-standalone--online-p)
+             (lambda () nil)))
+    (should-error (niori-standalone-update-packages)
+                  :type 'user-error)))
+
+(ert-deftest niori-standalone-update-fails-with-unavailable-archives ()
+  "Do not upgrade packages if archive refresh fails."
+  (let ((upgrade-called nil))
+    (cl-letf (((symbol-function 'niori-standalone--online-p)
+               (lambda () t))
+              ((symbol-function 'niori-standalone--initialize-packages)
+               #'ignore)
+              ((symbol-function 'niori-standalone--refresh-archives)
+               (lambda () nil))
+              ((symbol-function 'package-upgrade-all)
+               (lambda () (setq upgrade-called t))))
+      (should-error (niori-standalone-update-packages)
+                    :type 'user-error)
+      (should-not upgrade-called))))
+
+(provide 'niori-standalone-test)
+
+;;; niori-standalone-test.el ends here
