@@ -71,20 +71,37 @@
 ;;;###autoload
 (define-minor-mode niori-mode
   "Toggle the global niori key bindings.
-This binds `niori-command-map' under the `C-c M' prefix."
+This binds `niori-command-map' under the `C-c M' prefix.
+The text-scaling keys live in `niori-text-scale-mode', which the
+standalone app enables by default."
   :global t
   :group 'niori
   :keymap (let ((map (make-sparse-keymap)))
             (define-key map (kbd "C-c M") niori-command-map)
-            (define-key map (kbd "C-c M") niori-command-map)
-            (define-key map (kbd "C-=") #'text-scale-increase)
-            (define-key map (kbd "C-+") #'text-scale-increase)
-            (define-key map (kbd "C--") #'text-scale-decrease)
             map)
   (when niori-mode
     (condition-case error
         (niori-store-open)
       (error (message "niori: %s" (error-message-string error))))))
+
+;;;###autoload
+(define-minor-mode niori-text-scale-mode
+  "Toggle the global niori text-scaling key bindings.
+When enabled, C-=, C-+ and C-- grow or shrink the text of the
+current buffer, as in the standalone application.
+`niori-standalone-run' (bin/niori) enables this mode by default.
+In a regular Emacs session it stays off, so the global meaning of
+C-= and C-- (the latter is `negative-argument') is left
+untouched.  Enable it by hand with M-x niori-text-scale-mode if
+you want the standalone keys in your own setup."
+  :global t
+  :group 'niori
+  :lighter " n±"
+  :keymap (let ((map (make-sparse-keymap)))
+            (define-key map (kbd "C-=") #'text-scale-increase)
+            (define-key map (kbd "C-+") #'text-scale-increase)
+            (define-key map (kbd "C--") #'text-scale-decrease)
+            map))
 
 (defun niori-menu ()
   "Open the niori command menu.

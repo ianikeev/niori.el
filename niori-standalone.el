@@ -44,7 +44,9 @@
 (declare-function niori-dashboard-render "niori-dashboard")
 (declare-function niori-mode "niori-menu")
 (declare-function niori-menu-install-menubar "niori-menu")
+(declare-function niori-text-scale-mode "niori-menu")
 (declare-function vertico-mode "vertico")
+(declare-function niori-mode "niori-menu")
 
 (defvar niori-standalone-p)
 (setq niori-standalone-p t)
@@ -165,6 +167,7 @@ defaults, and opens the dashboard."
   (when niori-standalone-cua
     (cua-mode 1))
   (niori-menu-install-menubar)
+  (niori-text-scale-mode 1)
   (niori-mode 1)
   (if noninteractive
       (with-current-buffer (niori-dashboard-get-buffer)

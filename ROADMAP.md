@@ -6,9 +6,9 @@ gate: `make compile` silent, `make check` green, the offline boot
 -f niori-standalone-run) exiting 0.
 
 ## Phase 0 - Hygiene (gate M0: toolchain trusted)
-- [ ] Restore the warning-free build
-- [ ] Ship this roadmap
-- [ ] Enable own text-scale bindings only when run in the standalone mode
+- [X] Restore the warning-free build
+- [X] Ship this roadmap
+- [X] Enable own text-scale bindings only when run in the standalone mode
 
 ## Phase 1 - Data safety (gate M1: no silent data loss)
 - [ ] Validate numeric form fields before coercion
