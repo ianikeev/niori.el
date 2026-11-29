@@ -135,7 +135,8 @@ uses it to warn that attached files will be kept.")
   "m" #'niori-medications-add
   "v" #'niori-visits-add
   "t" #'niori-labs-add
-  "c" #'niori-vaccinations-add)
+  "c" #'niori-vaccinations-add
+  "s" #'niori-measurements-add)
 
 (defvar-keymap niori-roster-mode-map
   :parent tabulated-list-mode-map

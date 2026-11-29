@@ -52,6 +52,8 @@
 (declare-function niori-attachments-add "niori-attachments")
 (declare-function niori-fhir-export "niori-fhir")
 (declare-function niori-standalone-update-packages "niori-standalone")
+(declare-function niori-measurements "niori-measurements")
+(declare-function niori-measurements-add "niori-measurements")
 
 (defvar-keymap niori-command-map
   :doc "niori prefix map, bound to `C-c M' by `niori-mode'."
@@ -204,6 +206,7 @@ and falls back to a which-key overview, or the dashboard."
       ["Visits" niori-visits]
       ["Lab tests" niori-labs]
       ["Vaccinations" niori-vaccinations]
+      ["Measurements" niori-measurements]
       "---"
       ["Documents" niori-documents]
       ["Attach file" niori-attachments-add]
@@ -211,6 +214,7 @@ and falls back to a which-key overview, or the dashboard."
       ["New visit" niori-visits-add]
       ["New lab test" niori-labs-add]
       ["New vaccination" niori-vaccinations-add]
+      ["New measurement" niori-measurements-add]
       "---"
       ["Export Org" niori-export-org]
       ["Export CSV" niori-export-csv]

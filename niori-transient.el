@@ -43,13 +43,15 @@ so that this file never requires transient at compile time."
         ("v" "Visits" niori-visits)
         ("t" "Lab tests" niori-labs)
         ("c" "Vaccinations" niori-vaccinations)
-        ("f" "Documents" niori-documents)]
+        ("f" "Documents" niori-documents)
+        ("s" "Measurements" niori-measurements)]
        ["Create"
         ("M" "New medication" niori-medications-add)
         ("V" "New visit" niori-visits-add)
         ("T" "New lab test" niori-labs-add)
         ("C" "New vaccination" niori-vaccinations-add)
-        ("A" "Attach a file" niori-attachments-add)]]
+        ("A" "Attach a file" niori-attachments-add)
+        ("S" "New measurement" niori-measurements-add)]]
       [["Data"
         ("o" "Export Org" niori-export-org)
         ("x" "Export CSV" niori-export-csv)
