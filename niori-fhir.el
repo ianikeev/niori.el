@@ -54,6 +54,11 @@ Example: \"https://server.example.com/fhir\"."
   :type '(choice (const :tag "None" nil) string)
   :group 'niori-fhir)
 
+(defcustom niori-fhir-timeout 15
+  "Seconds to wait for a FHIR fetch before giving up."
+  :type 'natnum
+  :group 'niori-fhir)
+
 ;;;; Serialisation
 
 (defun niori-fhir--value (record field)
@@ -209,16 +214,14 @@ The bearer token is read from `auth-source'."
           (append '(("Accept" . "application/fhir+json"))
                   (when token
                     `(("Authorization" . ,(concat "Bearer " token)))))))
-    (let ((buffer (url-retrieve-synchronously url)))
+    (let ((buffer (with-timeout (niori-fhir-timeout
+                                 (user-error
+                                  "FHIR request to %s timed out after %ds"
+                                  url niori-fhir-timeout))
+                    (url-retrieve-synchronously url))))
       (unless buffer
-        (user-error "FHIR request to %s failed" url))
-      (unwind-protect
-          (with-current-buffer buffer
-            (goto-char (or (bound-and-true-p url-http-end-of-headers)
-                           (point-min)))
-            (json-read))
-        (kill-buffer buffer)))))
+        (user-error "FHIR request to %s failed" url)))))
 
-(provide 'niori-fhir)
+  (provide 'niori-fhir)
 
 ;;; niori-fhir.el ends here
