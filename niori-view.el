@@ -433,7 +433,7 @@ record disappeared are killed."
   (let ((buffer (get-buffer-create
                  (format "*niori %s%s*"
                          (downcase (niori-view--module-title module))
-                         (if id (format " #%s" id) "")))))
+                         (if id (format " #%s (edit)" id) " (new)")))))
     (with-current-buffer buffer
       (niori-form-mode)
       (setq-local niori--module module)
