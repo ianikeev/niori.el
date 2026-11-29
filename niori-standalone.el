@@ -85,43 +85,76 @@ while leaving all Emacs key bindings intact."
 
 (add-to-list 'load-path niori-standalone--root)
 
+
 ;;;; Package bootstrap
 
+(require 'package)
+
+(defvar niori-standalone--archives-refreshed nil
+  "Archive refresh state: nil, t, or :failed.")
+
+(defun niori-standalone--initialize-packages ()
+  "Initialize Niori's isolated package directory."
+  (setq package-user-dir
+        (expand-file-name "niori/elpa/" user-emacs-directory))
+  (make-directory package-user-dir t)
+  (package-initialize))
+
 (defun niori-standalone--online-p ()
-  "Whether package installation is enabled."
+  "Whether package installation and updates are permitted."
   (and niori-standalone-install-packages
        (not (equal (getenv "NIORI_NO_NET") "1"))))
 
-(defun niori-standalone--ensure-packages (packages)
-  "Install any of PACKAGES that is missing from this Emacs."
-  (dolist (package packages)
-    (unless (or (require package nil t)
-                (package-installed-p package))
-      (niori-standalone--install package))))
+(defun niori-standalone--refresh-archives ()
+  "Refresh package archives once per session.
+Return non-nil when successful."
+  (cond
+   ((eq niori-standalone--archives-refreshed t) t)
+   ((eq niori-standalone--archives-refreshed :failed) nil)
+   (t
+    (let ((url-show-status nil))
+      (setq niori-standalone--archives-refreshed
+            (condition-case err
+                (progn
+                  (package-refresh-contents)
+                  t)
+              (error
+               (message "niori: package archives unavailable: %s"
+                        (error-message-string err))
+               :failed)))
+      (eq niori-standalone--archives-refreshed t)))))
 
 (defun niori-standalone--install (package)
-  "Try to install PACKAGE from GNU ELPA, quietly."
+  "Install PACKAGE from GNU ELPA if possible."
   (when (niori-standalone--refresh-archives)
-    (condition-case error
+    (condition-case err
         (progn
           (package-install package)
           (message "niori: installed %s" package))
       (error
        (message "niori: could not install %s (%s); using built-ins"
-                package (error-message-string error))))))
+                package (error-message-string err))))))
 
-(defvar niori-standalone--archives-refreshed nil)
+(defun niori-standalone--ensure-packages (packages)
+  "Install missing PACKAGES when network access is permitted."
+  (when (niori-standalone--online-p)
+    (dolist (package packages)
+      (unless (package-installed-p package)
+        (niori-standalone--install package)))))
 
-(defun niori-standalone--refresh-archives ()
-  "Refresh package archives once; return non-nil when reachable."
-  (or niori-standalone--archives-refreshed
-      (let ((url-show-status nil))
-        (setq niori-standalone--archives-refreshed
-              (condition-case nil
-                  (progn (package-refresh-contents) t)
-                (error
-                 (message "niori: package archive unreachable; continuing with built-ins")
-                 nil))))))
+(defun niori-standalone-update-packages ()
+  "Interactively update Niori's installed packages."
+  (interactive)
+  (if (not (niori-standalone--online-p))
+      (user-error "Package updates disabled (NIORI_NO_NET or customization)")
+    (niori-standalone--initialize-packages)
+    ;; Explicit user request: allow a fresh archive refresh.
+    (setq niori-standalone--archives-refreshed nil)
+    (if (niori-standalone--refresh-archives)
+        (progn
+          (package-upgrade-all)
+          (message "niori: package update completed"))
+      (user-error "Cannot reach package archives"))))
 
 ;;;; Enhancement setup
 
@@ -153,12 +186,13 @@ defaults, and opens the dashboard."
   (interactive)
   (setq inhibit-startup-screen t
         initial-buffer-choice #'niori-standalone--initial-buffer)
-  (when (niori-standalone--online-p)
-    (require 'package)
-    (package-initialize)
-    (niori-standalone--ensure-packages niori-standalone-packages)
-    (niori-standalone--ensure-packages
-     niori-standalone-enhancement-packages))
+
+  (niori-standalone--initialize-packages)
+
+  (niori-standalone--ensure-packages
+   (append niori-standalone-packages
+           niori-standalone-enhancement-packages))
+
   (require 'niori)
   (setq niori-appearance-manage t)
   (niori-appearance-setup)
@@ -172,7 +206,11 @@ defaults, and opens the dashboard."
   (if noninteractive
       (with-current-buffer (niori-dashboard-get-buffer)
         (niori-dashboard-render))
-    (niori-dashboard)))
+    (let ((buffer (niori-dashboard-get-buffer)))
+      (with-current-buffer buffer
+        (niori-dashboard-render))
+      (switch-to-buffer buffer)
+      (delete-other-windows))))
 
 (provide 'niori-standalone)
 

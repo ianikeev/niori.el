@@ -88,7 +88,7 @@
   (info-initialize)
   (add-to-list 'Info-directory-list
                (file-name-directory (locate-library "niori")))
-  (info-display-manual 'niori))
+  (info-display-manual "niori"))
 
 (provide 'niori)
 

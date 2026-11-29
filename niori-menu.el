@@ -51,6 +51,7 @@
 (declare-function niori-documents "niori-attachments")
 (declare-function niori-attachments-add "niori-attachments")
 (declare-function niori-fhir-export "niori-fhir")
+(declare-function niori-standalone-update-packages "niori-standalone")
 
 (defvar-keymap niori-command-map
   :doc "niori prefix map, bound to `C-c M' by `niori-mode'."
@@ -84,24 +85,78 @@ standalone app enables by default."
         (niori-store-open)
       (error (message "niori: %s" (error-message-string error))))))
 
+;;;; Standalone text scaling
+
+(defvar niori-text-scale--level 0
+  "Current global text scaling level.")
+
+(defvar niori-text-scale--base-heights nil
+  "Original heights of faces adjusted by niori text scaling.")
+
+(defconst niori-text-scale--faces
+  '(default mode-line mode-line-inactive minibuffer-prompt header-line)
+  "Faces adjusted by standalone text scaling.")
+
+(defun niori-text-scale--capture-heights ()
+  "Save the original height attributes of faces we scale."
+  (setq niori-text-scale--base-heights
+        (mapcar
+         (lambda (face)
+           (cons face (face-attribute face :height nil t)))
+         niori-text-scale--faces)))
+
+(defun niori-text-scale--apply ()
+  "Apply the current global text scaling level."
+  (let ((factor (expt 1.2 niori-text-scale--level)))
+    (dolist (entry niori-text-scale--base-heights)
+      (let ((base (cdr entry)))
+        (set-face-attribute
+         (car entry) nil
+         :height (if (numberp base)
+                     (max 1 (round (* base factor)))
+                   factor))))))
+
+(defun niori-text-scale-increase (&optional amount)
+  "Increase global text size by AMOUNT steps."
+  (interactive "p")
+  (setq niori-text-scale--level
+        (+ niori-text-scale--level (or amount 1)))
+  (niori-text-scale--apply))
+
+(defun niori-text-scale-decrease (&optional amount)
+  "Decrease global text size by AMOUNT steps."
+  (interactive "p")
+  (setq niori-text-scale--level
+        (- niori-text-scale--level (or amount 1)))
+  (niori-text-scale--apply))
+
+(defun niori-text-scale-reset ()
+  "Restore the original global text sizes."
+  (interactive)
+  (setq niori-text-scale--level 0)
+  (dolist (entry niori-text-scale--base-heights)
+    (set-face-attribute (car entry) nil :height (cdr entry))))
+
 ;;;###autoload
 (define-minor-mode niori-text-scale-mode
-  "Toggle the global niori text-scaling key bindings.
-When enabled, C-=, C-+ and C-- grow or shrink the text of the
-current buffer, as in the standalone application.
-`niori-standalone-run' (bin/niori) enables this mode by default.
-In a regular Emacs session it stays off, so the global meaning of
-C-= and C-- (the latter is `negative-argument') is left
-untouched.  Enable it by hand with M-x niori-text-scale-mode if
-you want the standalone keys in your own setup."
+  "Toggle global text scaling for the standalone niori application.
+Unlike `text-scale-mode', this scales the default face, modeline
+and minibuffer together."
   :global t
   :group 'niori
   :lighter " n±"
   :keymap (let ((map (make-sparse-keymap)))
-            (define-key map (kbd "C-=") #'text-scale-increase)
-            (define-key map (kbd "C-+") #'text-scale-increase)
-            (define-key map (kbd "C--") #'text-scale-decrease)
-            map))
+            (define-key map (kbd "C-=") #'niori-text-scale-increase)
+            (define-key map (kbd "C-+") #'niori-text-scale-increase)
+            (define-key map (kbd "C--") #'niori-text-scale-decrease)
+            map)
+  (if niori-text-scale-mode
+      (progn
+        (setq niori-text-scale--level 0)
+        (niori-text-scale--capture-heights))
+    (when niori-text-scale--base-heights
+      (niori-text-scale-reset)
+      (setq niori-text-scale--base-heights nil))))
 
 (defun niori-menu ()
   "Open the niori command menu.
@@ -144,6 +199,8 @@ and falls back to a which-key overview, or the dashboard."
       ["Export FHIR JSON" niori-fhir-export]
       ["Backup database" niori-store-backup]
       "---"
+      ["Check for Package Updates..." niori-standalone-update-packages
+       :enable (fboundp 'niori-standalone-update-packages)]
       ["Quit niori" save-buffers-kill-terminal]))
   (message "niori: menu bar entry installed"))
 
