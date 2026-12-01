@@ -30,6 +30,7 @@
  "CREATE TABLE measurements (
 id INTEGER PRIMARY KEY AUTOINCREMENT,
 date TEXT NOT NULL,
+time TEXT,
 kind TEXT NOT NULL,
 value TEXT NOT NULL,
 unit TEXT,
@@ -79,10 +80,12 @@ updated_at TEXT NOT NULL)")
  :title "Measurements"
  :table 'measurements
  :columns '(("Date" 10 date t)
+            ("Time" 5 time nil)
             ("Kind" 16 kind t)
             ("Value" 12 value nil)
             ("Unit" 8 unit nil))
  :fields '((date . (:label "Date" :type date :required t))
+           (time . (:label "Time" :type time))
            (kind . (:label "Kind" :type choice
                            :options ("weight" "blood pressure"
                                      "temperature" "blood glucose"

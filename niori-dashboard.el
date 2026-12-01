@@ -107,7 +107,8 @@ use TAB to move between buttons."
     (insert (propertize "Actions\n" 'face 'bold))
     (dolist (module (niori-modules))
       (let ((title (niori-view--module-title module)))
-        (insert-button (format " New %s " (downcase title))
+        (insert-button (format "[ New %s ]" (downcase title))
+                       'face 'niori-button
                        'follow-link t
                        'action (lambda (&rest _) (niori-form module)))
         (insert "  ")))
@@ -145,7 +146,8 @@ use TAB to move between buttons."
 (defun niori-dashboard--record-button (module record)
   "Insert a button opening MODULE's RECORD detail view."
   (insert-button
-   (niori-view--record-title module record)
+   (format "[%s]" (niori-view--record-title module record))
+   'face 'niori-button
    'follow-link t
    'action (lambda (&rest _)
              (niori-detail module (plist-get record 'id))))

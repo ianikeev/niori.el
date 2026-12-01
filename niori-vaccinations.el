@@ -50,6 +50,7 @@
  "CREATE TABLE vaccinations (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   date TEXT NOT NULL,
+  time TEXT,
   vaccine TEXT NOT NULL,
   dose_number INTEGER,
   route TEXT,
@@ -106,11 +107,13 @@ overdue ones first."
  :title "Vaccinations"
  :table 'vaccinations
  :columns '(("Date" 10 date t)
-           ("Vaccine" 20 vaccine t)
-           ("Dose" 5 dose_number nil)
-           ("Route" 13 route nil)
-           ("Next due" 10 next_due_date t))
+            ("Time" 5 time nil)
+            ("Vaccine" 20 vaccine t)
+            ("Dose" 5 dose_number nil)
+            ("Route" 13 route nil)
+            ("Next due" 10 next_due_date t))
  :fields '((date . (:label "Date" :type date :required t))
+           (time . (:label "Time" :type time))
            (vaccine . (:label "Vaccine" :type string :required t))
            (dose_number . (:label "Dose number" :type number))
            (route . (:label "Route" :type choice

@@ -169,6 +169,13 @@ what it is looking at before touching anything.")
   (or (alist-get table niori-store--schemas)
       (error "niori: unknown table %s" table)))
 
+(defun niori-store--table-columns (table)
+  "Column names (symbols) actually present in the live TABLE.
+Read from SQLite itself, so a migration can tell whether a table
+needs upgrading before it touches it."
+  (mapcar (lambda (row) (intern (nth 1 row)))
+          (niori-store--exec (format "PRAGMA table_info(%s)" table))))
+
 (defun niori-store-register-schema (table columns ddl)
   "Register TABLE with COLUMNS (symbols) and its CREATE TABLE DDL.
 Registration order is preserved; migration 1 creates every
@@ -472,7 +479,8 @@ numbered migrations, which is where such statements belong."
 
 (defun niori-store--pending-migrations (applied)
   "Alist of pending migrations (VERSION . FN), ascending by version."
-  (cl-loop for migration in `((1 . ,#'niori-store--migration-1))
+  (cl-loop for migration in `((1 . ,#'niori-store--migration-1)
+                              (2 . ,#'niori-store--migration-2))
            unless (memq (car migration) applied)
            collect migration))
 
@@ -480,6 +488,26 @@ numbered migrations, which is where such statements belong."
   "Initial schema: every table registered so far."
   (dolist (table (mapcar #'car niori-store--schemas))
     (niori-store--exec (alist-get table niori-store--ddl))))
+
+(defun niori-store--migration-2 ()
+  "Optional time columns for every module (niori 0.2.0).
+Each module's date can carry an optional HH:MM time: a single
+`time' next to `date', and `start_time'/`end_time' next to the
+medication start/end dates.  Databases created by migration 1 get
+the columns through ALTER TABLE; fresh databases already have them
+from the updated table DDL, so each ALTER is skipped when the
+column is present — the migration stays idempotent either way."
+  (dolist (spec '((visits . time)
+                  (labs . time)
+                  (vaccinations . time)
+                  (measurements . time)
+                  (medications . start_time)
+                  (medications . end_time)))
+    (let ((table (car spec))
+          (column (cdr spec)))
+      (unless (memq column (niori-store--table-columns table))
+        (niori-store--exec
+         (format "ALTER TABLE %s ADD COLUMN %s TEXT" table column))))))
 
 ;;;; Execution helpers
 
@@ -490,9 +518,9 @@ affected-row count on some builds, nil elsewhere) are normalised
 to nil."
   (niori-store-open)
   (let ((result (niori-store--with-private-umask
-                  (if params
-                      (sqlite-execute niori-store--db sql params)
-                    (sqlite-execute niori-store--db sql)))))
+                 (if params
+                     (sqlite-execute niori-store--db sql params)
+                   (sqlite-execute niori-store--db sql)))))
     (and (listp result) result)))
 
 (defun niori-store--rows->plists (table rows)

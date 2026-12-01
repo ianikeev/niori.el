@@ -717,8 +717,11 @@ detaches it and \\[niori-documents-reveal] shows it in Dired."
                (file (ignore-errors (niori-attachments-file row)))
                (present (and file (file-exists-p file))))
           (insert "  • ")
-          (insert-button (or (plist-get row 'title)
-                             (file-name-nondirectory (plist-get row 'file_name)))
+          (insert-button (format "[%s]"
+                                 (or (plist-get row 'title)
+                                     (file-name-nondirectory
+                                      (plist-get row 'file_name))))
+                         'face 'niori-button
                          'follow-link t
                          'action (lambda (&rest _) (niori-attachments-open id))
                          'help-echo (if present file "File is missing"))
@@ -730,7 +733,8 @@ detaches it and \\[niori-documents-reveal] shows it in Dired."
                            (if present "" "  (MISSING)"))
                    'face (if present 'shadow 'warning)))
           (insert "  ")
-          (insert-button "detach"
+          (insert-button "[detach]"
+                         'face 'niori-button
                          'follow-link t
                          'action (lambda (&rest _)
                                    (niori-attachments-detach id))

@@ -54,6 +54,14 @@
 (declare-function niori-vaccinations-add "niori-vaccinations")
 (declare-function niori-fhir-export "niori-fhir")
 
+(defface niori-button
+  '((t :inherit widget-button :box t))
+  "Face of niori's classic buttons (dashboard, detail, attachments, forms).
+Derived from `widget-button', so themes that restyle widget buttons carry
+over; the box is what makes a niori button read as a button rather than
+as plain bold text or as a hyperlink."
+  :group 'niori)
+
 (defvar niori--module nil
   "Module symbol of the current niori buffer.
 Always buffer-local in roster, form and detail buffers.")
@@ -375,12 +383,14 @@ record disappeared are killed."
     (goto-char (point-min))))
 
 (defun niori-detail--button (label action)
-  "Insert a button labelled LABEL running ACTION.
-The properties must be given as symbols (`action', `follow-link'):
+  "Insert a classic niori button labelled LABEL running ACTION.
+The label is bracketed and carries the `niori-button' face, and the
+properties must be given as symbols (`action', `follow-link'):
 overlay buttons store keyword arguments verbatim, so `:action' ends
 up unread by `push-button', which then falls back to the `ignore'
 category default and the button silently does nothing."
-  (insert-button label
+  (insert-button (format "[%s]" label)
+                 'face 'niori-button
                  'follow-link t
                  'action action
                  'help-echo (format "Mouse-1 or RET: %s"
@@ -473,10 +483,12 @@ category default and the button silently does nothing."
     (insert "\n")
     (widget-create 'push-button
                    :notify (lambda (&rest _) (niori-form-save))
+                   :button-face 'niori-button
                    "Save")
     (insert "  ")
     (widget-create 'push-button
                    :notify (lambda (&rest _) (niori-form-cancel))
+                   :button-face 'niori-button
                    "Cancel")
     (insert "\n")
     (widget-setup)
@@ -509,30 +521,35 @@ of them keeps its widget bindings and additionally gets
          (label (plist-get props :label))
          (type (plist-get props :type))
          (required (plist-get props :required))
-         (tag (if (eq type 'date)
-                  (format "%s (YYYY-MM-DD)" label)
-                (if required (format "%s *" label) label)))
+         (tag (pcase type
+                ('date (format "%s (YYYY-MM-DD)" label))
+                ('time (format "%s (HH:MM)" label))
+                (_ (if required (format "%s *" label) label))))
          (widget
           (pcase type
             ('bool
+             ;; The %[ %] pair is what marks the value area as a
+             ;; button: `widget-default-create' only calls
+             ;; `widget-specify-button' when both escapes are present,
+             ;; so a custom format without them renders an inert [ ].
              (widget-create 'checkbox
-                            :format "%{%t%}: %v\n" :tag label
+                            :format "%{%t%}: %[%v%]\n" :tag label
                             :value (and initial (not (equal initial 0)))))
             ('choice
              (let ((options (plist-get props :options)))
                (apply #'widget-create 'menu-choice
                       :tag label
-                      :format "%{%t%}: %v\n"
+                      :format "%{%t%}: %[%v%]\n"
                       :value (if (member initial options) initial (car options))
                       (mapcar (lambda (option) `(item :value ,option))
                               options))))
             ('text
              (widget-create 'text
-                            :format "%{%t%}: %v\n" :tag tag
+                            :format "%{%t%}: %[%v%]\n" :tag tag
                             :value (if initial (format "%s" initial) "")))
             (_
              (widget-create 'editable-field
-                            :format "%{%t%}: %v\n" :tag tag
+                            :format "%{%t%}: %[%v%]\n" :tag tag
                             :value (if initial (format "%s" initial) ""))))))
     (setq niori--widgets (append niori--widgets (list (cons field widget))))))
 
@@ -590,7 +607,17 @@ of them keeps its widget bindings and additionally gets
                                          label)))
                           ((and (eq (plist-get props :type) 'number) value
                                 (not (numberp value)))
-                           (list (format "%s must be a number" label)))))))
+                           (list (format "%s must be a number" label)))
+                          ((and (eq (plist-get props :type) 'time) value
+                                (not (niori--valid-time-p value)))
+                           (list (format "%s must be an HH:MM time"
+                                         label)))))))
+
+(defun niori--valid-time-p (string)
+  "Return non-nil when STRING is a valid 24h time HH:MM."
+  (and (stringp string)
+       (string-match-p "\\`[0-2][0-9]:[0-5][0-9]\\'" string)
+       (< (string-to-number (substring string 0 2)) 24)))
 
 (defun niori--valid-date-p (string)
   "Return non-nil when STRING is a valid calendar date YYYY-MM-DD."

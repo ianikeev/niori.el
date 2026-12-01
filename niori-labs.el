@@ -42,6 +42,7 @@
  "CREATE TABLE labs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   date TEXT NOT NULL,
+  time TEXT,
   name TEXT NOT NULL,
   category TEXT,
   result TEXT,
@@ -107,13 +108,15 @@
  :title "Lab tests"
  :table 'labs
  :columns '(("Date" 10 date t)
-           ("Name" 22 name t)
-           ("Result" 12 result nil)
-           ("Unit" 7 unit nil)
-           ("Flag" 9 flag t)
-           ("Reference" 14 reference_range nil)
-           ("Category" 12 category nil))
+            ("Time" 5 time nil)
+            ("Name" 22 name t)
+            ("Result" 12 result nil)
+            ("Unit" 7 unit nil)
+            ("Flag" 9 flag t)
+            ("Reference" 14 reference_range nil)
+            ("Category" 12 category nil))
  :fields '((date . (:label "Date" :type date :required t))
+           (time . (:label "Time" :type time))
            (name . (:label "Test name" :type string :required t))
            (category . (:label "Category" :type string))
            (result . (:label "Result" :type string))

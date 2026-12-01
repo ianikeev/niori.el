@@ -66,6 +66,7 @@ enables it (erroring when none is found); nil disables it."
  "CREATE TABLE visits (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   date TEXT NOT NULL,
+  time TEXT,
   doctor TEXT,
   facility TEXT,
   reason TEXT,
@@ -111,10 +112,12 @@ enables it (erroring when none is found); nil disables it."
  :title "Visits"
  :table 'visits
  :columns '(("Date" 10 date t)
-           ("Doctor" 18 doctor t)
-           ("Facility" 16 facility nil)
-           ("Reason" 26 reason nil))
+            ("Time" 5 time nil)
+            ("Doctor" 18 doctor t)
+            ("Facility" 16 facility nil)
+            ("Reason" 26 reason nil))
  :fields '((date . (:label "Date" :type date :required t))
+           (time . (:label "Time" :type time))
            (doctor . (:label "Doctor" :type string))
            (facility . (:label "Facility" :type string))
            (reason . (:label "Reason" :type text))

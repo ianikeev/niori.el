@@ -37,8 +37,8 @@
 
 (niori-store-register-schema
  'medications
- '(id name dosage form instructions prescriber start_date end_date
-      active notes created_at updated_at)
+ '(id name dosage form instructions prescriber start_date start_time
+      end_date end_time active notes created_at updated_at)
  "CREATE TABLE medications (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
@@ -47,7 +47,9 @@
   instructions TEXT,
   prescriber TEXT,
   start_date TEXT,
+  start_time TEXT,
   end_date TEXT,
+  end_time TEXT,
   active INTEGER DEFAULT 1,
   notes TEXT,
   created_at TEXT NOT NULL,
@@ -83,12 +85,12 @@
  :title "Medications"
  :table 'medications
  :columns '(("Name" 22 name t)
-           ("Dosage" 12 dosage nil)
-           ("Form" 10 form t)
-           ("Active" 7 active t)
-           ("Start" 10 start_date t)
-           ("End" 10 end_date nil)
-           ("Prescriber" 16 prescriber nil))
+            ("Dosage" 12 dosage nil)
+            ("Form" 10 form t)
+            ("Active" 7 active t)
+            ("Start" 10 start_date t)
+            ("End" 10 end_date nil)
+            ("Prescriber" 16 prescriber nil))
  :fields '((name . (:label "Name" :type string :required t))
            (dosage . (:label "Dosage" :type string))
            (form . (:label "Form" :type choice
@@ -97,7 +99,9 @@
                                      "other")))
            (active . (:label "Active" :type bool))
            (start_date . (:label "Start date" :type date))
+           (start_time . (:label "Start time" :type time))
            (end_date . (:label "End date" :type date))
+           (end_time . (:label "End time" :type time))
            (prescriber . (:label "Prescriber" :type string))
            (instructions . (:label "Instructions" :type text))
            (notes . (:label "Notes" :type text)))
