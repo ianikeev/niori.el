@@ -722,6 +722,7 @@ detaches it and \\[niori-documents-reveal] shows it in Dired."
                                      (file-name-nondirectory
                                       (plist-get row 'file_name))))
                          'face 'niori-button
+                         'mouse-face 'niori-button-mouse
                          'follow-link t
                          'action (lambda (&rest _) (niori-attachments-open id))
                          'help-echo (if present file "File is missing"))
@@ -735,6 +736,7 @@ detaches it and \\[niori-documents-reveal] shows it in Dired."
           (insert "  ")
           (insert-button "[detach]"
                          'face 'niori-button
+                         'mouse-face 'niori-button-mouse
                          'follow-link t
                          'action (lambda (&rest _)
                                    (niori-attachments-detach id))

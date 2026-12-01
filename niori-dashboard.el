@@ -109,6 +109,7 @@ use TAB to move between buttons."
       (let ((title (niori-view--module-title module)))
         (insert-button (format "[ New %s ]" (downcase title))
                        'face 'niori-button
+                       'mouse-face 'niori-button-mouse
                        'follow-link t
                        'action (lambda (&rest _) (niori-form module)))
         (insert "  ")))
@@ -148,6 +149,7 @@ use TAB to move between buttons."
   (insert-button
    (format "[%s]" (niori-view--record-title module record))
    'face 'niori-button
+   'mouse-face 'niori-button-mouse
    'follow-link t
    'action (lambda (&rest _)
              (niori-detail module (plist-get record 'id))))

@@ -54,21 +54,50 @@
 (declare-function niori-vaccinations-add "niori-vaccinations")
 (declare-function niori-fhir-export "niori-fhir")
 
+;; The three faces below mirror the M-x customize button family
+;; (`custom-button', `custom-button-mouse', `custom-button-pressed'
+;; in cus-edit.el) attribute for attribute.  They are deliberately
+;; self-contained: inheriting Custom's faces would require loading
+;; cus-edit, and loading cus-edit globally reconfigures the
+;; `editable-field' widget type (:keymap custom-field-keymap), which
+;; would hijack C-c C-c inside niori's own form fields.
 (defface niori-button
-  '((((class color) (background light))
+  '((((type x w32 ns haiku pgtk android) (class color) (min-colors 88))
      :box (:line-width 2 :style released-button)
-     :background "grey85" :foreground "black")
-    (((class color) (background dark))
+     :background "lightgrey" :foreground "black")
+    (((type x w32 ns haiku pgtk android))
      :box (:line-width 2 :style released-button)
-     :background "grey30" :foreground "white")
-    (t
-     :box (:line-width 2 :style released-button)
-     :background "grey" :foreground "black"))
+     :background "white" :foreground "black")
+    (t :inverse-video t))
   "Face of niori's classic buttons (dashboard, detail, attachments, forms).
-A solid background plus the bevelled `released-button' box — the
-stock `custom-button' recipe — is what makes a niori button read
-as raised and pressable instead of as a flat rectangle or a
-hyperlink."
+The `custom-button' recipe: a solid background with the bevelled
+`released-button' box, which is what makes the raised buttons of
+M-x customize look pressable.  Inverse video where the display
+cannot draw boxes."
+  :group 'niori)
+
+(defface niori-button-mouse
+  '((((type x w32 ns haiku pgtk android) (class color) (min-colors 88))
+     :box (:line-width 2 :style released-button)
+     :background "grey90" :foreground "black")
+    (((type x w32 ns haiku pgtk android))
+     :box (:line-width 2 :style released-button)
+     :background "gray20" :foreground "black")
+    (t :inverse-video t))
+  "Hover face of niori buttons, mirroring `custom-button-mouse'."
+  :group 'niori)
+
+(defface niori-button-pressed
+  '((((type x w32 ns haiku pgtk android) (class color grayscale))
+     :box (:line-width 2 :style pressed-button)
+     :background "lightgrey" :foreground "black")
+    (((type x w32 ns haiku pgtk android))
+     :box (:line-width 2 :style pressed-button)
+     :background "gray20" :foreground "black")
+    (t :inverse-video t))
+  "Face of a niori button with the mouse held down.
+Mirrors `custom-button-pressed', the recessed bevel Custom shows
+while you keep a button pressed."
   :group 'niori)
 
 (defvar niori--module nil
@@ -400,6 +429,7 @@ up unread by `push-button', which then falls back to the `ignore'
 category default and the button silently does nothing."
   (insert-button (format "[%s]" label)
                  'face 'niori-button
+                 'mouse-face 'niori-button-mouse
                  'follow-link t
                  'action action
                  'help-echo (format "Mouse-1 or RET: %s"
@@ -451,7 +481,14 @@ category default and the button silently does nothing."
 \\[niori-form-cancel]."
   (setq-local niori--module nil)
   (setq-local niori--record-id nil)
-  (setq buffer-read-only nil))
+  (setq buffer-read-only nil)
+  ;; The M-x customize widget faces, exactly as `custom-mode' sets
+  ;; them: every widget button in the buffer (Save, Cancel, the
+  ;; checkbox, the choice values) is drawn raised, highlights on
+  ;; hover and is drawn recessed while the mouse button is down.
+  (setq-local widget-button-face 'niori-button)
+  (setq-local widget-button-pressed-face 'niori-button-pressed)
+  (setq-local widget-mouse-face 'niori-button-mouse))
 
 (defvar-local niori--widgets nil
   "Alist (FIELD . WIDGET) of the widgets of the current form buffer.")

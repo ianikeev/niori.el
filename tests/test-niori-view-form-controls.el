@@ -424,21 +424,78 @@ RET and the mouse are bound to the widget commands at that spot."
            (should (search-forward "14:30" nil t)))
        (niori-fc--kill-buffers)))))
 
-;;;; 5. the classic 3d button look
+;;;; 5. the M-x customize look and feel
 
 (ert-deftest niori-form-controls/button-face-draws-a-beveled-box ()
-  "The niori-button face draws the classic raised Emacs button.
+  "niori-button draws the stock raised M-x customize button.
 
-A plain :box t is a flat one-pixel rectangle in the foreground
-colour.  The classic look — what `custom-button' uses — is a solid
-background with a bevelled `released-button' box, light on the
-top/left edges and dark on the bottom/right edges."
-  (let ((box (face-attribute 'niori-button :box)))
-    (should (listp box))
-    (should (eq (plist-get box :style) 'released-button))
-    (should (numberp (plist-get box :line-width))))
-  (should-not (eq (face-attribute 'niori-button :background)
-                  'unspecified)))
+On graphical displays it must carry the bevelled
+`released-button' box over a solid background — the
+`custom-button' recipe — rather than a flat :box t rectangle.  The
+check inspects the face spec itself, so it is independent of the
+display the test suite runs on."
+  (should (cl-some (lambda (branch)
+                     (let ((box (plist-get (cdr branch) :box)))
+                       (and (listp box)
+                            (eq (plist-get box :style) 'released-button)
+                            (numberp (plist-get box :line-width)))))
+                   (get 'niori-button 'face-defface-spec)))
+  (should (cl-some (lambda (branch)
+                     (plist-get (cdr branch) :background))
+                   (get 'niori-button 'face-defface-spec))))
+
+(defun niori-fc--face-has (faces face)
+  "Non-nil when FACES (a face or list of faces) includes FACE."
+  (if (listp faces) (memq face faces) (eq faces face)))
+
+(ert-deftest niori-form-controls/form-uses-customize-widget-faces ()
+  "A form buffer uses Custom's widget faces, as `custom-mode' does.
+Every widget button — Save, Cancel, the checkbox, the choice
+values — is then drawn raised, highlights on hover, and is drawn
+recessed while the mouse button is held down."
+  (niori-with-test-db
+   (niori-fc--kill-buffers)
+   (let ((buffer (niori-form 'medications)))
+     (unwind-protect
+         (with-current-buffer buffer
+           (should (local-variable-p 'widget-button-face))
+           (should (eq widget-button-face 'niori-button))
+           (should (eq widget-button-pressed-face 'niori-button-pressed))
+           (should (eq widget-mouse-face 'niori-button-mouse))
+           (niori-fc--goto "[Save]")
+           (should (eq (get-char-property (point) 'face) 'niori-button))
+           (should (niori-fc--face-has
+                    (get-char-property (point) 'mouse-face)
+                    'niori-button-mouse))
+           (niori-fc--goto "[ ]")
+           (should (eq (get-char-property (point) 'face) 'niori-button))
+           (niori-fc--goto "tablet")
+           (should (eq (get-char-property (point) 'face) 'niori-button)))
+       (niori-fc--kill-buffers)))))
+
+(ert-deftest niori-form-controls/overlay-buttons-highlight-on-hover ()
+  "Detail and dashboard buttons highlight on mouse-over, like Custom's."
+  (niori-with-test-db
+   (niori-fc--kill-buffers)
+   (niori-store-insert 'medications '((name . "Aspirin") (active . 1)))
+   (let* ((id (plist-get (car (niori-store-select 'medications)) 'id))
+          (detail (niori-detail 'medications id))
+          (dashboard (niori-dashboard)))
+     (unwind-protect
+         (progn
+           (with-current-buffer detail
+             (niori-fc--goto "[Edit]")
+             (should (eq (button-get (button-at (point)) 'face)
+                         'niori-button))
+             (should (eq (button-get (button-at (point)) 'mouse-face)
+                         'niori-button-mouse)))
+           (with-current-buffer dashboard
+             (goto-char (point-min))
+             (should (search-forward "[ New medications ]" nil t))
+             (should (eq (button-get (button-at (match-beginning 0))
+                                     'mouse-face)
+                         'niori-button-mouse))))
+       (niori-fc--kill-buffers)))))
 
 (provide 'test-niori-view-form-controls)
 ;;; test-niori-view-form-controls.el ends here
