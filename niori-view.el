@@ -55,11 +55,20 @@
 (declare-function niori-fhir-export "niori-fhir")
 
 (defface niori-button
-  '((t :inherit widget-button :box t))
+  '((((class color) (background light))
+     :box (:line-width 2 :style released-button)
+     :background "grey85" :foreground "black")
+    (((class color) (background dark))
+     :box (:line-width 2 :style released-button)
+     :background "grey30" :foreground "white")
+    (t
+     :box (:line-width 2 :style released-button)
+     :background "grey" :foreground "black"))
   "Face of niori's classic buttons (dashboard, detail, attachments, forms).
-Derived from `widget-button', so themes that restyle widget buttons carry
-over; the box is what makes a niori button read as a button rather than
-as plain bold text or as a hyperlink."
+A solid background plus the bevelled `released-button' box — the
+stock `custom-button' recipe — is what makes a niori button read
+as raised and pressable instead of as a flat rectangle or a
+hyperlink."
   :group 'niori)
 
 (defvar niori--module nil
