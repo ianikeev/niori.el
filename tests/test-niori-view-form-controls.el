@@ -413,16 +413,32 @@ RET and the mouse are bound to the widget commands at that spot."
 (ert-deftest niori-time/detail-shows-the-time ()
   "The detail view lists the time next to the other fields."
   (niori-with-test-db
-    (niori-fc--kill-buffers)
-    (niori-store-insert 'visits '((date . "2026-12-01") (time . "14:30")))
-    (let* ((id (plist-get (car (niori-store-select 'visits)) 'id))
-           (buffer (niori-detail 'visits id)))
-      (unwind-protect
-          (with-current-buffer buffer
-            (goto-char (point-min))
-            (should (search-forward "Time" nil t))
-            (should (search-forward "14:30" nil t)))
-        (niori-fc--kill-buffers)))))
+   (niori-fc--kill-buffers)
+   (niori-store-insert 'visits '((date . "2026-12-01") (time . "14:30")))
+   (let* ((id (plist-get (car (niori-store-select 'visits)) 'id))
+          (buffer (niori-detail 'visits id)))
+     (unwind-protect
+         (with-current-buffer buffer
+           (goto-char (point-min))
+           (should (search-forward "Time" nil t))
+           (should (search-forward "14:30" nil t)))
+       (niori-fc--kill-buffers)))))
+
+;;;; 5. the classic 3d button look
+
+(ert-deftest niori-form-controls/button-face-draws-a-beveled-box ()
+  "The niori-button face draws the classic raised Emacs button.
+
+A plain :box t is a flat one-pixel rectangle in the foreground
+colour.  The classic look — what `custom-button' uses — is a solid
+background with a bevelled `released-button' box, light on the
+top/left edges and dark on the bottom/right edges."
+  (let ((box (face-attribute 'niori-button :box)))
+    (should (listp box))
+    (should (eq (plist-get box :style) 'released-button))
+    (should (numberp (plist-get box :line-width))))
+  (should-not (eq (face-attribute 'niori-button :background)
+                  'unspecified)))
 
 (provide 'test-niori-view-form-controls)
 ;;; test-niori-view-form-controls.el ends here
