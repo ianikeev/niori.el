@@ -375,10 +375,14 @@ record disappeared are killed."
     (goto-char (point-min))))
 
 (defun niori-detail--button (label action)
-  "Insert a button labelled LABEL running ACTION."
+  "Insert a button labelled LABEL running ACTION.
+The properties must be given as symbols (`action', `follow-link'):
+overlay buttons store keyword arguments verbatim, so `:action' ends
+up unread by `push-button', which then falls back to the `ignore'
+category default and the button silently does nothing."
   (insert-button label
-                 :follow-link t
-                 :action action
+                 'follow-link t
+                 'action action
                  'help-echo (format "Mouse-1 or RET: %s"
                                     (downcase label))))
 
@@ -413,7 +417,11 @@ record disappeared are killed."
 ;;;; Widget forms
 
 (defvar-keymap niori-form-mode-map
-  :parent special-mode-map
+  ;; The `widget-keymap' parent is what makes the widget buttons
+  ;; pressable: it binds RET to `widget-button-press' and the mouse
+  ;; buttons to `widget-button-click' (and TAB to `widget-forward').
+  ;; Without it RET typed a newline and a click dragged a region.
+  :parent (make-composed-keymap special-mode-map widget-keymap)
   :doc "Keymap for niori form buffers."
   "C-c C-c" #'niori-form-save
   "C-c C-k" #'niori-form-cancel)
@@ -472,8 +480,27 @@ record disappeared are killed."
                    "Cancel")
     (insert "\n")
     (widget-setup)
+    ;; Editable fields shadow the major mode map with their own
+    ;; `local-map', so without this the advertised C-c C-c / C-c C-k
+    ;; are dead while the user is typing (the same approach Custom
+    ;; mode takes, but installed on our own overlays so we do not
+    ;; mutate the shared `editable-field' widget type).
+    (niori-view--wire-form-field-keys)
     (goto-char (point-min))
     (widget-forward 1)))
+
+(defun niori-view--wire-form-field-keys ()
+  "Make the save/cancel keys reachable inside the editable fields.
+Field overlays — including the small boundary overlays at the edges
+of a field — shadow the major mode map with their `local-map'.  Each
+of them keeps its widget bindings and additionally gets
+`niori-form-save' and `niori-form-cancel'."
+  (let ((map (copy-keymap widget-field-keymap)))
+    (keymap-set map "C-c C-c" #'niori-form-save)
+    (keymap-set map "C-c C-k" #'niori-form-cancel)
+    (dolist (overlay (overlays-in (point-min) (point-max)))
+      (when (overlay-get overlay 'field)
+        (overlay-put overlay 'local-map map)))))
 
 (defun niori-view--render-field (spec initial)
   "Render one form field described by SPEC with INITIAL value."

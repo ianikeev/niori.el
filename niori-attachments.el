@@ -719,8 +719,8 @@ detaches it and \\[niori-documents-reveal] shows it in Dired."
           (insert "  • ")
           (insert-button (or (plist-get row 'title)
                              (file-name-nondirectory (plist-get row 'file_name)))
-                         :follow-link t
-                         :action (lambda (&rest _) (niori-attachments-open id))
+                         'follow-link t
+                         'action (lambda (&rest _) (niori-attachments-open id))
                          'help-echo (if present file "File is missing"))
           (insert (propertize
                    (format "  %s, %s%s"
@@ -731,8 +731,8 @@ detaches it and \\[niori-documents-reveal] shows it in Dired."
                    'face (if present 'shadow 'warning)))
           (insert "  ")
           (insert-button "detach"
-                         :follow-link t
-                         :action (lambda (&rest _)
+                         'follow-link t
+                         'action (lambda (&rest _)
                                    (niori-attachments-detach id))
                          'help-echo "Remove the link; the file is kept")
           (insert "\n"))))
