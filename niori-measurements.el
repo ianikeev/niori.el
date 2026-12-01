@@ -26,7 +26,7 @@
 ;;;; Schema
 (niori-store-register-schema
  'measurements
- '(id date kind value unit notes created_at updated_at)
+ '(id date time kind value unit notes created_at updated_at)
  "CREATE TABLE measurements (
 id INTEGER PRIMARY KEY AUTOINCREMENT,
 date TEXT NOT NULL,

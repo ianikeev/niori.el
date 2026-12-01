@@ -61,7 +61,7 @@ enables it (erroring when none is found); nil disables it."
 
 (niori-store-register-schema
  'visits
- '(id date doctor facility reason diagnosis notes
+ '(id date time doctor facility reason diagnosis notes
       created_at updated_at)
  "CREATE TABLE visits (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

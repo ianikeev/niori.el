@@ -45,7 +45,7 @@
 
 (niori-store-register-schema
  'vaccinations
- '(id date vaccine dose_number route site lot provider next_due_date
+ '(id date time vaccine dose_number route site lot provider next_due_date
       notes created_at updated_at)
  "CREATE TABLE vaccinations (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

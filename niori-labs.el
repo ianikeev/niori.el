@@ -37,7 +37,7 @@
 
 (niori-store-register-schema
  'labs
- '(id date name category result unit reference_range flag notes
+ '(id date time name category result unit reference_range flag notes
       created_at updated_at)
  "CREATE TABLE labs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
