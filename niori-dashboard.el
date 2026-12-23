@@ -5,7 +5,7 @@
 ;; Author: ianikeev <ianikeev@users.noreply.github.com>
 ;; URL: https://github.com/ianikeev/niori.el
 ;; Keywords: convenience, health
-;; Version: 0.1.6
+;; Version: 0.1.7
 ;; Package-Requires: ((emacs "29.1"))
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
