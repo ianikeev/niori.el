@@ -80,7 +80,7 @@ an optional GPG-encrypted Org export and automatic revision snapshots
 you can diff with ‘ediff’ (*note History and revisions::).  Niori is
 free software under GPL-3.0-or-later, uses lexical binding everywhere
 and depends on GNU ELPA packages only.  This manual describes version
-0.1.0 of niori.el.
+0.1.6 of niori.el.
 
    If Emacs is new to you, start with *note Introduction to the Emacs
 way:: (Appendix A): it explains how the key bindings in this manual are
