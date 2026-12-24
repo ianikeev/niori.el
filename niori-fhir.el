@@ -1,11 +1,11 @@
 ;;; niori-fhir.el --- FHIR R4 export and client for niori  -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2026  ianikeev
+;; Copyright (C) 2026 Igor Anikeev
 
-;; Author: ianikeev <ianikeev@users.noreply.github.com>
+;; Author: Igor Anikeev <igor@twoladsandacat.com>
 ;; URL: https://github.com/ianikeev/niori.el
 ;; Keywords: convenience, health, tools
-;; Version: 0.1.7
+;; Version: 0.1.8
 ;; Package-Requires: ((emacs "29.1"))
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 

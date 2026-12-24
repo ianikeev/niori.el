@@ -1,11 +1,11 @@
 ;; -*- lexical-binding: t; -*-
 
 ;;; niori-measurements.el --- Body measurement module for niori
-;; Copyright (C) 2026 ianikeev
-;; Author: ianikeev <ianikeev@users.noreply.github.com>
+;; Copyright (C) 2026 Igor Anikeev
+;; Author: Igor Anikeev <igor@twoladsandacat.com>
 ;; URL: https://github.com/ianikeev/niori.el
 ;; Keywords: convenience, health
-;; Version: 0.1.7
+;; Version: 0.1.8
 ;; Package-Requires: ((emacs "29.1"))
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; This file is part of niori.el, delivered under the terms of the GNU

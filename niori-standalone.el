@@ -1,11 +1,11 @@
 ;;; niori-standalone.el --- Run niori as a standalone application  -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2026  ianikeev
+;; Copyright (C) 2026 Igor Anikeev
 
-;; Author: ianikeev <ianikeev@users.noreply.github.com>
+;; Author: Igor Anikeev <igor@twoladsandacat.com>
 ;; URL: https://github.com/ianikeev/niori.el
 ;; Keywords: convenience, health
-;; Version: 0.1.7
+;; Version: 0.1.8
 ;; Package-Requires: ((emacs "29.1"))
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -83,16 +83,16 @@ while leaving all Emacs key bindings intact."
   (file-name-directory (or load-file-name buffer-file-name "")))
 
 (add-to-list 'load-path niori-standalone--root)
-;; Prefer vendored packages when present: they make the standalone
-;; app fully functional without any network access (work item C.6).
-(let ((vendor (expand-file-name "vendor/elpa" niori-standalone--root)))
-  (when (file-directory-p vendor)
-    (add-to-list 'load-path vendor)
-    (setq package-user-dir vendor)))
 
 ;;;; Package bootstrap
 
 (require 'package)
+
+;; Prefer vendored packages when present: they make the standalone
+;; app fully functional without any network access (work item C.6).
+(let ((vendor (expand-file-name "vendor/elpa" niori-standalone--root)))
+  (when (file-directory-p vendor)
+    (add-to-list 'package-directory-list vendor)))
 
 (defvar niori-standalone--archives-refreshed nil
   "Archive refresh state: nil, t, or :failed.")
