@@ -55,6 +55,11 @@ letters/
 /aidocs/
 .github/copilot-instructions.md
 
+# Release artifacts
+/niori-[0-9]*
+/SHA256SUMS
+/SHA256SUMS.asc
+
 # Vendored ELPA package metadata is required for offline package discovery.
 !vendor/elpa/*/*-pkg.el
 !vendor/elpa/*/*-autoloads.el

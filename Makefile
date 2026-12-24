@@ -8,11 +8,20 @@
 
 EMACS ?= emacs
 
+MAKEINFO ?= makeinfo
+GPG ?= gpg
+SHA256SUM ?= sha256sum
+GPG_SIGNING_KEY ?=
+
+VERSION := 0.1.8
+DIST := niori-$(VERSION)
+STANDALONE := $(DIST)-standalone
+
 ELS := $(wildcard *.el)
 TESTS := $(wildcard tests/test-*.el)
 PREFIX ?= $(HOME)/.local
 
-.PHONY: check compile clean install
+.PHONY: check compile clean install docs dist
 
 check:
 	$(EMACS) -Q --batch -L . -L tests \
@@ -25,10 +34,13 @@ compile:
 
 clean:
 	rm -f -- *.elc tests/*.elc
+	rm -rf -- $(DIST) $(STANDALONE) \
+	  $(DIST).tar.gz $(STANDALONE).tar.gz $(STANDALONE).zip \
+	  SHA256SUMS SHA256SUMS.asc
 
 docs: niori.info dir
 niori.info: niori.texi
-	makeinfo --no-split niori.texi
+	$(MAKEINFO) --no-split niori.texi
 dir: niori.info
 	install-info --info-dir=. niori.info
 
@@ -44,3 +56,24 @@ install: compile
 	sed 's|^Exec=.*|Exec=$(PREFIX)/bin/niori|' etc/niori.desktop \
 	  > $(PREFIX)/share/applications/niori.desktop
 	@echo "Installed niori under $(PREFIX) (restart your session to see the menu entry)"
+
+# Build source and standalone release archives.
+dist: clean
+	$(MAKE) compile docs
+	mkdir -p $(DIST) $(STANDALONE)
+	cp -r $(ELS) bin etc icons snippets LICENSE README.md \
+	  ARCHITECTURE.md ROADMAP.md Makefile niori.info dir niori.texi \
+	  $(DIST)/
+	cp -r $(ELS) bin etc icons snippets LICENSE README.md \
+	  ARCHITECTURE.md ROADMAP.md Makefile niori.info dir niori.texi \
+	  THIRD-PARTY-LICENSES.md vendor \
+	  $(STANDALONE)/
+	tar czf $(DIST).tar.gz $(DIST)
+	tar czf $(STANDALONE).tar.gz $(STANDALONE)
+	zip -qr $(STANDALONE).zip $(STANDALONE)
+	$(SHA256SUM) $(DIST).tar.gz $(STANDALONE).tar.gz \
+	  $(STANDALONE).zip > SHA256SUMS
+	$(GPG) $(if $(GPG_SIGNING_KEY),--local-user "$(GPG_SIGNING_KEY)") \
+	  --armor --detach-sign --output SHA256SUMS.asc SHA256SUMS
+	rm -rf $(DIST) $(STANDALONE)
+	@echo "Release archives, checksums and signature ready."
