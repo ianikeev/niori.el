@@ -1,5 +1,4 @@
-;;; tests/test-niori-measurements.el --- C.5 regression -*-
-;;; lexical-binding: t; -*-
+;;; tests/test-niori-measurements.el --- C.5 regression -*- lexical-binding: t; -*-
 (require 'ert)
 (require 'niori-test-helper)
 (require 'niori-measurements)

@@ -1,5 +1,4 @@
-;;; tests/test-niori-view-revisions.el
-;;; -*- lexical-binding: t; -*-
+;;; tests/test-niori-view-revisions.el -*- lexical-binding: t; -*-
 
 (require 'ert)
 (require 'niori-test-helper)

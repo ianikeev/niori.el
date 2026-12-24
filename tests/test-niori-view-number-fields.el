@@ -1,5 +1,4 @@
-;;; tests/test-niori-view-number-fields.el --- K2 regression -*-
-;;; lexical-binding: t; -*-
+;;; tests/test-niori-view-number-fields.el --- K2 regression -*- lexical-binding: t; -*-
 (require 'ert)
 (require 'niori-test-helper)
 (ert-deftest niori-view-rejects-non-numeric-number-field ()

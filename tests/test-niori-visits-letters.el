@@ -1,5 +1,4 @@
-;;; tests/test-niori-visits-letters.el --- K3 regression -*-
-;;; lexical-binding: t; -*-
+;;; tests/test-niori-visits-letters.el --- K3 regression -*- lexical-binding: t; -*-
 (require 'ert)
 (require 'niori-test-helper)
 (ert-deftest niori-visits-letter-keeps-existing-letter ()

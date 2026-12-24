@@ -1,5 +1,4 @@
-;;; tests/test-niori-fhir-timeout.el --- K7 regression -*-
-;;; lexical-binding: t; -*-
+;;; tests/test-niori-fhir-timeout.el --- K7 regression -*- lexical-binding: t; -*-
 (require 'ert)
 (require 'niori-fhir)
 (ert-deftest niori-fhir-fetch-errors-cleanly-without-server ()

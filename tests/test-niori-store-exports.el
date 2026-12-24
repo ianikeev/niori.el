@@ -1,5 +1,4 @@
-;;; tests/test-niori-store-exports.el --- K6 regression -*-
-;;; lexical-binding: t; -*-
+;;; tests/test-niori-store-exports.el --- K6 regression -*- lexical-binding: t; -*-
 (require 'ert)
 (require 'niori-test-helper)
 (ert-deftest niori-export-file-is-unique-per-day ()
